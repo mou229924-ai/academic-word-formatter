@@ -79,4 +79,10 @@ bash "$tool" verify "实验报告.docx" "实验报告_排版_updated.docx"
 | `PASS_WITH_WARNINGS` | 退出码也是 `0`。阅读 `warnings`，确认每项变化符合本次排版要求。 |
 | `FAIL` | 退出码为 `2`。按 `errors` 指出的表格、字段或段落，对照原稿检查。 |
 
-Windows Word 脚本返回退出码 `3` 时，查看 JSON 中的 `field_update_errors` 和 `cleanup_errors`。引用源丢失时，在工作副本中修复对应书签或交叉引用，再刷新域。如果 `cleanup_failed` 提示本次启动的 Word 进程尚未退出，请等它自行结束后再试。也可以在 Word 中打开排版副本，更新整个目录并另存 PDF，再用 `verify_docx.py` 比较原稿与实际交付的 DOCX。
+Windows Word 脚本返回退出码 `3` 时，查看 JSON 中的 `field_update_errors` 和 `cleanup_errors`。引用源丢失时，在工作副本中修复对应书签或交叉引用，再刷新域。
+
+在 Windows PowerShell 5.1 和 Word 16 上试用本版时，复制模板样式成功，联合导出两次返回 `cleanup_failed`。脚本等待 Word 退出超时，两次都回滚了本次导出。遇到这种情况，可在 Word 中打开排版副本，右键目录选择“更新域”并更新整个目录，保存 DOCX 后从“文件 → 导出”生成 PDF。用下面的命令核对刚保存的 Word 文件，最后打开 PDF 检查分页。
+
+```powershell
+python "$scripts\verify_docx.py" ".\实验报告.docx" ".\实验报告_排版.docx"
+```
